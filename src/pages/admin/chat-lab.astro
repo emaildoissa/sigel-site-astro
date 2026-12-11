@@ -1,0 +1,288 @@
+---
+import Base from '../../layouts/Base.astro';
+
+export const prerender = false;
+---
+
+<Base
+  title="Chat Lab — Testes Multi-IA & RAG | Sigel"
+  description="Painel interno para testar provedores de IA, API keys e recuperação RAG."
+  robots="noindex, nofollow"
+  hideChat={true}
+>
+  <main class="min-h-screen bg-[#0B0E16] text-gray-100 py-10 px-4">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-[#f65e37] mb-1">
+            Laboratório Interno
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+            Chat Lab — Multi-IA & RAG
+          </h1>
+          <p class="text-sm text-gray-400 mt-1">
+            Teste diferentes provedores, modelos e API Keys em tempo real e inspecione os trechos recuperados do RAG.
+          </p>
+        </div>
+        <a href="/" class="text-xs font-semibold text-gray-400 hover:text-white underline">
+          ← Voltar para o site
+        </a>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Coluna de Configuração -->
+        <aside class="lg:col-span-4 space-y-4 bg-[#121726] border border-white/10 rounded-2xl p-5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-gray-300">
+            Configuração do Teste
+          </h2>
+
+          <div class="space-y-1.5">
+            <label for="lab-password" class="block text-xs font-semibold text-gray-300">
+              Senha do Painel (CHAT_LAB_PASSWORD)
+            </label>
+            <input
+              id="lab-password"
+              type="password"
+              placeholder="Digite a senha configurada no .env"
+              class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f65e37]"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="lab-provider" class="block text-xs font-semibold text-gray-300">
+              Provedor de IA
+            </label>
+            <select
+              id="lab-provider"
+              class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f65e37]"
+            >
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="groq">Groq (Llama / Mixtral)</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="lab-model" class="block text-xs font-semibold text-gray-300">
+              Modelo
+            </label>
+            <input
+              id="lab-model"
+              type="text"
+              value="gemini-3.8-flash"
+              class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f65e37]"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="lab-apikey" class="block text-xs font-semibold text-gray-300">
+              API Key de Teste (opcional)
+            </label>
+            <input
+              id="lab-apikey"
+              type="password"
+              placeholder="Deixe vazio para usar a chave do .env"
+              class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#f65e37]"
+            />
+            <p class="text-[11px] text-gray-500">
+              A chave informada aqui é usada apenas nesta requisição e nunca é salva no servidor.
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="lab-temp" class="block text-xs font-semibold text-gray-300">
+              Temperatura: <span id="lab-temp-val">0.3</span>
+            </label>
+            <input
+              id="lab-temp"
+              type="range"
+              min="0"
+              max="1"
+              step="0.1"
+              value="0.3"
+              class="w-full accent-[#f65e37]"
+            />
+          </div>
+
+          <button
+            id="lab-clear"
+            type="button"
+            class="w-full rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 py-2 text-xs font-semibold text-gray-300 transition-colors cursor-pointer"
+          >
+            Limpar conversa de teste
+          </button>
+        </aside>
+
+        <!-- Coluna do Chat + Inspector RAG -->
+        <section class="lg:col-span-8 space-y-4">
+          <div class="bg-[#121726] border border-white/10 rounded-2xl flex flex-col h-[420px] overflow-hidden">
+            <div id="lab-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+              <div class="text-xs text-gray-400">
+                Envie uma pergunta abaixo para testar o provedor selecionado e inspecionar os chunks do RAG.
+              </div>
+            </div>
+
+            <form id="lab-form" class="p-3 bg-black/30 border-t border-white/10 flex gap-2">
+              <input
+                id="lab-input"
+                type="text"
+                placeholder="Ex: Vocês consertam notebook que não dá vídeo? Onde ficam?"
+                class="flex-1 rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#f65e37]"
+              />
+              <button
+                id="lab-send"
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-[#f65e37] hover:bg-[#d54e2b] disabled:opacity-50 text-white text-sm font-bold transition-colors cursor-pointer"
+              >
+                Testar
+              </button>
+            </form>
+          </div>
+
+          <!-- Métricas e RAG Inspector -->
+          <div class="bg-[#121726] border border-white/10 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-gray-300">
+                Inspector RAG & Métricas
+              </h2>
+              <div id="lab-metrics" class="text-xs text-gray-400 font-mono">
+                Aguardando teste...
+              </div>
+            </div>
+            <div id="lab-rag-list" class="space-y-2 text-xs text-gray-300">
+              <p class="text-gray-500">Os trechos da base de conhecimento usados na resposta aparecerão aqui.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const DEFAULT_MODELS: Record<string, string> = {
+        gemini: 'gemini-3.8-flash',
+        openai: 'gpt-4o-mini',
+        anthropic: 'claude-3-5-haiku-latest',
+        groq: 'llama-3.3-70b-versatile',
+        openrouter: 'openai/gpt-4o-mini',
+      };
+
+      const passwordEl = document.getElementById('lab-password') as HTMLInputElement;
+      const providerEl = document.getElementById('lab-provider') as HTMLSelectElement;
+      const modelEl = document.getElementById('lab-model') as HTMLInputElement;
+      const apiKeyEl = document.getElementById('lab-apikey') as HTMLInputElement;
+      const tempEl = document.getElementById('lab-temp') as HTMLInputElement;
+      const tempValEl = document.getElementById('lab-temp-val')!;
+      const clearBtn = document.getElementById('lab-clear')!;
+      const messagesEl = document.getElementById('lab-messages')!;
+      const form = document.getElementById('lab-form') as HTMLFormElement;
+      const inputEl = document.getElementById('lab-input') as HTMLInputElement;
+      const sendBtn = document.getElementById('lab-send') as HTMLButtonElement;
+      const metricsEl = document.getElementById('lab-metrics')!;
+      const ragListEl = document.getElementById('lab-rag-list')!;
+
+      type Msg = { role: 'user' | 'assistant'; content: string };
+      let history: Msg[] = [];
+
+      providerEl.addEventListener('change', () => {
+        modelEl.value = DEFAULT_MODELS[providerEl.value] || '';
+      });
+
+      tempEl.addEventListener('input', () => {
+        tempValEl.textContent = tempEl.value;
+      });
+
+      clearBtn.addEventListener('click', () => {
+        history = [];
+        messagesEl.innerHTML = '<div class="text-xs text-gray-400">Conversa limpa. Envie uma nova pergunta.</div>';
+        metricsEl.textContent = 'Aguardando teste...';
+        ragListEl.innerHTML = '<p class="text-gray-500">Os trechos da base de conhecimento usados na resposta aparecerão aqui.</p>';
+      });
+
+      function addBubble(role: 'user' | 'assistant' | 'error', text: string) {
+        const div = document.createElement('div');
+        if (role === 'user') {
+          div.className = 'ml-auto max-w-[80%] rounded-xl bg-[#f65e37] text-white px-3.5 py-2.5 whitespace-pre-wrap';
+        } else if (role === 'error') {
+          div.className = 'max-w-[90%] rounded-xl bg-red-500/15 border border-red-500/40 text-red-200 px-3.5 py-2.5 whitespace-pre-wrap';
+        } else {
+          div.className = 'max-w-[85%] rounded-xl bg-[#1B2235] border border-white/10 text-gray-100 px-3.5 py-2.5 whitespace-pre-wrap';
+        }
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const message = inputEl.value.trim();
+        if (!message) return;
+
+        if (!passwordEl.value.trim()) {
+          addBubble('error', 'Informe a senha do painel (CHAT_LAB_PASSWORD) antes de testar.');
+          passwordEl.focus();
+          return;
+        }
+
+        addBubble('user', message);
+        inputEl.value = '';
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Testando...';
+
+        try {
+          const res = await fetch('/api/admin/chat-test', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-lab-password': passwordEl.value.trim(),
+            },
+            body: JSON.stringify({
+              message,
+              history,
+              provider: providerEl.value,
+              model: modelEl.value.trim(),
+              apiKey: apiKeyEl.value.trim() || undefined,
+              temperature: Number(tempEl.value),
+            }),
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            addBubble('error', data.error || `Erro HTTP ${res.status}`);
+            return;
+          }
+
+          history.push({ role: 'user', content: message });
+          history.push({ role: 'assistant', content: data.reply });
+          addBubble('assistant', data.reply);
+
+          const tokens = data.usage?.totalTokens ? ` • ${data.usage.totalTokens} tokens` : '';
+          metricsEl.textContent = `${data.provider} / ${data.model} • ${data.latencyMs}ms${tokens}`;
+
+          ragListEl.innerHTML = '';
+          (data.sources || []).forEach((s: any) => {
+            const card = document.createElement('div');
+            card.className = 'rounded-xl bg-black/35 border border-white/10 p-3 space-y-1';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[#f65e37]">
+                <span>${s.source} — ${s.heading}</span>
+                <span class="px-2 py-0.5 rounded bg-[#f65e37]/15">score: ${s.score}</span>
+              </div>
+              <p class="text-gray-300 whitespace-pre-wrap leading-relaxed"></p>
+            `;
+            card.querySelector('p')!.textContent = s.content;
+            ragListEl.appendChild(card);
+          });
+        } catch (err) {
+          addBubble('error', 'Erro de rede ao chamar /api/admin/chat-test.');
+        } finally {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Testar';
+        }
+      });
+    })();
+  </script>
+</Base>

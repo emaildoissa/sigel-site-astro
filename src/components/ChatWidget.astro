@@ -1,0 +1,318 @@
+---
+---
+
+<div id="sigel-chat-root" class="sigel-chat-root" aria-live="polite">
+  <!-- Botão Flutuante (posicionado acima do botão flutuante do WhatsApp) -->
+  <button
+    id="sigel-chat-toggle"
+    type="button"
+    aria-label="Abrir chat de atendimento com IA"
+    aria-expanded="false"
+    aria-controls="sigel-chat-panel"
+    class="group fixed right-6 md:right-8 bottom-24 md:bottom-28 z-[65] flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#f65e37] to-[#d54e2b] px-4 py-3 text-white shadow-[0_12px_32px_rgba(246,94,55,0.4)] hover:brightness-110 active:scale-95 transition-all cursor-pointer border border-white/15"
+  >
+    <span class="relative flex h-2.5 w-2.5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+    </span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 shrink-0">
+      <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 10H6v-2h12v2zm0-3H6V7h12v2z" />
+    </svg>
+    <span class="hidden sm:inline text-sm font-bold tracking-tight">Tire suas dúvidas</span>
+  </button>
+
+  <!-- Janela do Chat -->
+  <section
+    id="sigel-chat-panel"
+    role="dialog"
+    aria-label="Chat de atendimento Sigel Informática"
+    class="hidden fixed right-4 md:right-8 bottom-40 md:bottom-44 z-[70] w-[calc(100vw-2rem)] max-w-[390px] h-[520px] max-h-[68vh] flex-col overflow-hidden rounded-2xl bg-[#0F121B] border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.75)] text-gray-100"
+  >
+    <!-- Header -->
+    <header class="flex items-center justify-between px-4 py-3.5 bg-[#1B2235] border-b border-white/10">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#f65e37]/20 border border-[#f65e37]/40 flex items-center justify-center text-[#f65e37] shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5A2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5a2.5 2.5 0 0 0 2.5 2.5a2.5 2.5 0 0 0 2.5-2.5a2.5 2.5 0 0 0-2.5-2.5Z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold text-white truncate">Atendimento Sigel</h2>
+          <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            Online • IA + WhatsApp
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button
+          id="sigel-chat-contact-toggle"
+          type="button"
+          title="Informar seu WhatsApp para retorno"
+          class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+          </svg>
+        </button>
+        <button
+          id="sigel-chat-close"
+          type="button"
+          aria-label="Fechar chat"
+          class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Barra opcional de dados do cliente -->
+    <div id="sigel-chat-lead-bar" class="hidden px-3.5 py-2.5 bg-[#151a28] border-b border-white/10 space-y-2">
+      <p class="text-[11px] text-gray-300">Deixe seu nome e WhatsApp para nossa equipe poder te retornar se precisar:</p>
+      <div class="grid grid-cols-2 gap-2">
+        <input
+          id="sigel-lead-name"
+          type="text"
+          placeholder="Seu nome"
+          class="w-full rounded-lg bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f65e37]"
+        />
+        <input
+          id="sigel-lead-phone"
+          type="tel"
+          placeholder="WhatsApp (51)..."
+          class="w-full rounded-lg bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#f65e37]"
+        />
+      </div>
+    </div>
+
+    <!-- Mensagens -->
+    <div id="sigel-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+      <!-- Preenchido via JS -->
+    </div>
+
+    <!-- Sugestões Rápidas -->
+    <div id="sigel-chat-quick" class="px-3.5 pb-2 flex flex-wrap gap-1.5">
+      <button type="button" data-quick-msg="Qual o endereço e horário da Sigel?" class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 transition-colors cursor-pointer">
+        📍 Endereço e horário
+      </button>
+      <button type="button" data-quick-msg="Meu notebook está com defeito, como funciona o orçamento?" class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 transition-colors cursor-pointer">
+        💻 Reparo de notebook
+      </button>
+      <button type="button" data-quick-msg="Quero saber sobre criação de sites e automação com IA." class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 transition-colors cursor-pointer">
+        🚀 Sites e IA
+      </button>
+    </div>
+
+    <!-- Input -->
+    <form id="sigel-chat-form" class="p-3 bg-[#1B2235]/80 border-t border-white/10 flex items-center gap-2">
+      <input
+        id="sigel-chat-input"
+        type="text"
+        autocomplete="off"
+        placeholder="Digite sua dúvida..."
+        class="flex-1 rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#f65e37]"
+      />
+      <button
+        id="sigel-chat-send"
+        type="submit"
+        aria-label="Enviar mensagem"
+        class="p-2.5 rounded-xl bg-[#f65e37] hover:bg-[#d54e2b] disabled:opacity-50 text-white transition-colors cursor-pointer shrink-0"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+        </svg>
+      </button>
+    </form>
+  </section>
+</div>
+
+<style>
+  /* No mobile, evita sobrepor o MobileStickyCTA + botão do WhatsApp quando presentes */
+  @media (max-width: 767px) {
+    :global(body.has-mobile-cta) #sigel-chat-toggle {
+      bottom: 10.5rem;
+    }
+    :global(body.has-mobile-cta) #sigel-chat-panel {
+      bottom: 10.5rem;
+      max-height: 62vh;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const STORAGE_KEY = 'sigel_chat_history_v1';
+    const SESSION_KEY = 'sigel_chat_session_v1';
+
+    const toggleBtn = document.getElementById('sigel-chat-toggle');
+    const closeBtn = document.getElementById('sigel-chat-close');
+    const contactToggleBtn = document.getElementById('sigel-chat-contact-toggle');
+    const leadBar = document.getElementById('sigel-chat-lead-bar');
+    const panel = document.getElementById('sigel-chat-panel');
+    const messagesEl = document.getElementById('sigel-chat-messages');
+    const quickEl = document.getElementById('sigel-chat-quick');
+    const form = document.getElementById('sigel-chat-form') as HTMLFormElement | null;
+    const input = document.getElementById('sigel-chat-input') as HTMLInputElement | null;
+    const sendBtn = document.getElementById('sigel-chat-send') as HTMLButtonElement | null;
+    const leadNameInput = document.getElementById('sigel-lead-name') as HTMLInputElement | null;
+    const leadPhoneInput = document.getElementById('sigel-lead-phone') as HTMLInputElement | null;
+
+    if (!toggleBtn || !panel || !messagesEl || !form || !input || !sendBtn) return;
+
+    type Msg = { role: 'user' | 'assistant'; content: string };
+
+    let sessionId = sessionStorage.getItem(SESSION_KEY) || '';
+    if (!sessionId) {
+      sessionId = (crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()));
+      sessionStorage.setItem(SESSION_KEY, sessionId);
+    }
+
+    let history: Msg[] = [];
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) history = JSON.parse(saved);
+    } catch {}
+
+    function saveHistory() {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-20)));
+      } catch {}
+    }
+
+    function appendBubble(role: 'user' | 'assistant', text: string, isTyping = false) {
+      const wrapper = document.createElement('div');
+      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className =
+        role === 'user'
+          ? 'max-w-[82%] rounded-2xl rounded-br-sm bg-[#f65e37] text-white px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap'
+          : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-[#1B2235] border border-white/10 text-gray-100 px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap';
+
+      if (isTyping) {
+        bubble.id = 'sigel-chat-typing';
+        bubble.classList.add('text-gray-400', 'italic');
+      }
+
+      bubble.textContent = text;
+      wrapper.appendChild(bubble);
+      messagesEl!.appendChild(wrapper);
+      messagesEl!.scrollTop = messagesEl!.scrollHeight;
+      return wrapper;
+    }
+
+    function renderInitial() {
+      messagesEl!.innerHTML = '';
+      if (history.length === 0) {
+        appendBubble(
+          'assistant',
+          'Olá! 👋 Sou o assistente virtual da Sigel Informática. Como posso ajudar você hoje? (Reparo de notebooks, criação de sites, automação com IA ou contratos para empresas)',
+        );
+      } else {
+        quickEl?.classList.add('hidden');
+        history.forEach((m) => appendBubble(m.role, m.content));
+      }
+    }
+
+    function openPanel() {
+      panel!.classList.remove('hidden');
+      panel!.classList.add('flex');
+      toggleBtn!.setAttribute('aria-expanded', 'true');
+      input!.focus();
+    }
+
+    function closePanel() {
+      panel!.classList.add('hidden');
+      panel!.classList.remove('flex');
+      toggleBtn!.setAttribute('aria-expanded', 'false');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (panel.classList.contains('hidden')) openPanel();
+      else closePanel();
+    });
+
+    closeBtn?.addEventListener('click', closePanel);
+    contactToggleBtn?.addEventListener('click', () => {
+      leadBar?.classList.toggle('hidden');
+    });
+
+    async function sendMessage(text: string) {
+      const clean = text.trim();
+      if (!clean) return;
+
+      quickEl?.classList.add('hidden');
+      appendBubble('user', clean);
+      input!.value = '';
+      input!.disabled = true;
+      sendBtn!.disabled = true;
+
+      const typingEl = appendBubble('assistant', 'Digitando...', true);
+
+      try {
+        const originObj = (window as any).SigelTracker?.getOrigin?.();
+        const originStr = originObj
+          ? `${originObj.source || 'direto'} / ${originObj.medium || 'site'}`
+          : undefined;
+
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: clean,
+            history,
+            sessionId,
+            page: window.location.pathname,
+            origin: originStr,
+            lead: {
+              name: leadNameInput?.value?.trim() || undefined,
+              phone: leadPhoneInput?.value?.trim() || undefined,
+            },
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        typingEl.remove();
+
+        if (!res.ok || !data.reply) {
+          appendBubble(
+            'assistant',
+            data.error || 'Não consegui responder agora. Fale conosco pelo WhatsApp (51) 99325-7923.',
+          );
+        } else {
+          history.push({ role: 'user', content: clean });
+          history.push({ role: 'assistant', content: data.reply });
+          saveHistory();
+          appendBubble('assistant', data.reply);
+        }
+      } catch {
+        typingEl.remove();
+        appendBubble(
+          'assistant',
+          'Erro de conexão. Tente novamente ou chame nossa equipe no WhatsApp (51) 99325-7923.',
+        );
+      } finally {
+        input!.disabled = false;
+        sendBtn!.disabled = false;
+        input!.focus();
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage(input.value);
+    });
+
+    document.querySelectorAll('[data-quick-msg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const msg = btn.getAttribute('data-quick-msg');
+        if (msg) sendMessage(msg);
+      });
+    });
+
+    renderInitial();
+  })();
+</script>

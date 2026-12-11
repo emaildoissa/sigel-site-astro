@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import ChatWidget from "../components/ChatWidget.astro";
 
 interface Breadcrumb {
   name: string;
@@ -17,6 +18,7 @@ interface Props {
   breadcrumbs?: Breadcrumb[];
   preloadImages?: string[];
   bodyClass?: string;
+  hideChat?: boolean;
 }
 
 const {
@@ -30,6 +32,7 @@ const {
   breadcrumbs,
   preloadImages,
   bodyClass,
+  hideChat = false,
 } = Astro.props;
 const siteUrl = "https://sigelinformatica.com.br";
 const canonicalUrl = canonical ? `${siteUrl}${canonical}` : siteUrl;
@@ -422,5 +425,6 @@ const localBusinessSchema = {
 
   <body class={bodyClass}>
     <slot />
+    {!hideChat && <ChatWidget />}
   </body>
 </html>
