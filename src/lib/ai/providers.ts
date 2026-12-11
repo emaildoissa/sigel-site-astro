@@ -41,6 +41,38 @@ export function resolveAIConfig(override?: AIConfigOverride) {
   return { provider, model, apiKey, temperature };
 }
 
+function normalizeAlternatingMessages(messages: ChatMessage[]): ChatMessage[] {
+  const normalized: ChatMessage[] = [];
+  for (const msg of messages) {
+    const text = msg.content?.trim();
+    if (!text) continue;
+    const prev = normalized[normalized.length - 1];
+    if (prev && prev.role === msg.role) {
+      prev.content = `${prev.content}\n\n${text}`;
+    } else {
+      normalized.push({ role: msg.role, content: text });
+    }
+  }
+  // Ensure first message is always from user (required by Gemini & Anthropic)
+  while (normalized.length > 0 && normalized[0].role !== 'user') {
+    normalized.shift();
+  }
+  return normalized;
+}
+
+async function fetchWithRetry(url: string, init: RequestInit, retries = 1): Promise<Response> {
+  let lastRes: Response | null = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch(url, init);
+    if (res.ok || ![429, 500, 502, 503, 504].includes(res.status) || attempt === retries) {
+      return res;
+    }
+    lastRes = res;
+    await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
+  }
+  return lastRes!;
+}
+
 async function callOpenAICompatible(
   endpoint: string,
   apiKey: string,
@@ -50,7 +82,7 @@ async function callOpenAICompatible(
   temperature: number,
   extraHeaders?: Record<string, string>,
 ) {
-  const res = await fetch(endpoint, {
+  const res = await fetchWithRetry(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -97,12 +129,13 @@ async function callGemini(
 ) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-  const contents = messages.map((m) => ({
+  const normalized = normalizeAlternatingMessages(messages);
+  const contents = normalized.map((m) => ({
     role: m.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: m.content }],
   }));
 
-  const res = await fetch(url, {
+  const res = await fetchWithRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -144,7 +177,8 @@ async function callAnthropic(
   messages: ChatMessage[],
   temperature: number,
 ) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const normalized = normalizeAlternatingMessages(messages);
+  const res = await fetchWithRetry('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -156,7 +190,7 @@ async function callAnthropic(
       max_tokens: 1024,
       temperature,
       system: systemPrompt,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
+      messages: normalized.map((m) => ({ role: m.role, content: m.content })),
     }),
   });
 
