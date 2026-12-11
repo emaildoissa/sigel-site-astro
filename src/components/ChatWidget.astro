@@ -182,6 +182,53 @@
       } catch {}
     }
 
+    function formatMessageHtml(raw: string): string {
+      // 1) Escapa HTML para segurança (XSS)
+      const escaped = raw
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // 2) Formata negrito (**texto**), itálico (*texto*) e links https://
+      const inlineFormat = (line: string) =>
+        line
+          .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-white">$1</strong>')
+          .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+          .replace(
+            /(https?:\/\/[^\s<]+)/g,
+            '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline text-[#f65e37] hover:brightness-110 break-all">$1</a>',
+          );
+
+      // 3) Converte linhas com "- " ou "* " em itens de lista limpos
+      const lines = escaped.split('\n');
+      const out: string[] = [];
+      let inList = false;
+
+      for (const line of lines) {
+        const bullet = line.match(/^\s*[-*•]\s+(.+)$/);
+        if (bullet) {
+          if (!inList) {
+            out.push('<ul class="list-disc pl-4 my-1.5 space-y-1">');
+            inList = true;
+          }
+          out.push(`<li>${inlineFormat(bullet[1])}</li>`);
+        } else {
+          if (inList) {
+            out.push('</ul>');
+            inList = false;
+          }
+          if (line.trim() === '') {
+            out.push('<div class="h-2"></div>');
+          } else {
+            out.push(`<p>${inlineFormat(line)}</p>`);
+          }
+        }
+      }
+
+      if (inList) out.push('</ul>');
+      return out.join('');
+    }
+
     function appendBubble(role: 'user' | 'assistant', text: string, isTyping = false) {
       const wrapper = document.createElement('div');
       wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
@@ -190,14 +237,19 @@
       bubble.className =
         role === 'user'
           ? 'max-w-[82%] rounded-2xl rounded-br-sm bg-[#f65e37] text-white px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap'
-          : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-[#1B2235] border border-white/10 text-gray-100 px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap';
+          : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-[#1B2235] border border-white/10 text-gray-100 px-3.5 py-2.5 leading-relaxed space-y-1';
 
       if (isTyping) {
         bubble.id = 'sigel-chat-typing';
         bubble.classList.add('text-gray-400', 'italic');
       }
 
-      bubble.textContent = text;
+      if (role === 'assistant' && !isTyping) {
+        bubble.innerHTML = formatMessageHtml(text);
+      } else {
+        bubble.textContent = text;
+      }
+
       wrapper.appendChild(bubble);
       messagesEl!.appendChild(wrapper);
       messagesEl!.scrollTop = messagesEl!.scrollHeight;
