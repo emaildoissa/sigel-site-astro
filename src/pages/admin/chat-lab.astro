@@ -2,6 +2,11 @@
 import Base from '../../layouts/Base.astro';
 
 export const prerender = false;
+
+// Bloqueia completamente em produção (visível apenas no npm run dev local)
+if (import.meta.env.PROD) {
+  return new Response('Not Found', { status: 404 });
+}
 ---
 
 <Base

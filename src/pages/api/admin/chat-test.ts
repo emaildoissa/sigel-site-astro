@@ -11,6 +11,14 @@ function getLabPassword(): string | undefined {
 }
 
 export const POST: APIRoute = async ({ request }) => {
+  // Desativado em produção (disponível apenas no npm run dev local)
+  if (import.meta.env.PROD) {
+    return new Response(JSON.stringify({ error: 'Not Found' }), {
+      status: 404,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
   const expectedPassword = getLabPassword();
   const providedPassword = request.headers.get('x-lab-password')?.trim();
 
